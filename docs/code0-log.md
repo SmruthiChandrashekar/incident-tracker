@@ -43,3 +43,21 @@ Template for each entry:
   I confirmed by running the tests myself and asked it to run its commands inside `server/`.
 - **Outcome:** A working, tested server foundation.
 - **Screenshot:** docs/screenshots/phase1-code0-plan.png
+
+## 2. Writing tests for login and accounts
+
+- **Phase:** 2 — Accounts and login
+- **Task:** Test the register, login, "who am I" and user list routes, including the error cases.
+- **Code0 feature used:** Test Writer
+- **What I asked:** Write `server/tests/auth.test.js` without changing any app code, covering
+  registration, duplicate emails, invalid input, login, wrong password, unknown email,
+  valid/missing/invalid/expired tokens, and the user list hiding system users.
+- **How it helped:** It wrote 28 tests in five groups and also covered cases I hadn't listed:
+  the exact password length limits (7 vs 8 and 72 vs 73 characters), an email differing
+  only in case counting as a duplicate, a token forged with a different secret, a
+  non-"Bearer" Authorization header, and checking the stored password is really hashed.
+- **What I verified myself:** Ran `npm test` (all 31 tests pass), `npm run lint` and Prettier,
+  and checked every case I asked for has a test.
+- **Outcome:** The login system is covered by automated tests that run in a few seconds
+  against an in-memory database.
+- **Screenshot:** docs/screenshots/phase2-code0-tests.png
