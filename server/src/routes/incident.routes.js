@@ -4,6 +4,8 @@ import { requireAuth } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { idParamsSchema } from '../validators/common.js';
 import {
+  addNoteSchema,
+  changeStatusSchema,
   createIncidentSchema,
   listIncidentsQuerySchema,
   updateIncidentSchema,
@@ -21,4 +23,14 @@ incidentRouter.patch(
   '/:id',
   validate({ params: idParamsSchema, body: updateIncidentSchema }),
   incidentController.update,
+);
+incidentRouter.post(
+  '/:id/status',
+  validate({ params: idParamsSchema, body: changeStatusSchema }),
+  incidentController.changeStatus,
+);
+incidentRouter.post(
+  '/:id/notes',
+  validate({ params: idParamsSchema, body: addNoteSchema }),
+  incidentController.addNote,
 );

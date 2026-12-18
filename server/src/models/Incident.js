@@ -39,6 +39,9 @@ const incidentSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    // Every save checks the version it loaded, so two people changing the same incident at
+    // once can't silently overwrite each other: the second save throws a VersionError (409).
+    optimisticConcurrency: true,
     toJSON: {
       transform(doc, ret) {
         delete ret.__v;

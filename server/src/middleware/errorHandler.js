@@ -44,6 +44,17 @@ export function errorHandler(err, req, res, next) {
     return sendError(res, 409, 'CONFLICT', 'Duplicate value', details);
   }
 
+  // Thrown by save() on a model with optimisticConcurrency (Incident) when someone else
+  // saved the same document after it was loaded.
+  if (err.name === 'VersionError') {
+    return sendError(
+      res,
+      409,
+      'CONFLICT',
+      'This incident was changed by someone else. Reload and try again.',
+    );
+  }
+
   // Thrown by express.json() before any route runs.
   if (err.type === 'entity.parse.failed') {
     return sendError(res, 400, 'VALIDATION_ERROR', 'Request body is not valid JSON');
