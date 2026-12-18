@@ -23,7 +23,7 @@ const envSchema = z.object({
   ALERT_API_KEY: z.string().min(16, 'must be at least 16 characters').optional(),
   // AI assistance (phase 9). Without a key the AI features are simply turned off.
   GEMINI_API_KEY: z.string().optional(),
-  AI_MODEL: z.string().default('gemini-4-hydrogen'),
+  AI_MODEL: z.string().default('gemini-3.5-flash-lite'),
   // AI requests allowed per user every 15 minutes (each one costs money).
   AI_RATE_LIMIT: z.coerce.number().int().positive().default(30),
 });

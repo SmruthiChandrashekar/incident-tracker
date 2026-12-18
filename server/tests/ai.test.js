@@ -102,7 +102,7 @@ describe('access', () => {
 
   it('status reports the model when AI is on', async () => {
     const res = await auth(request(app).get('/api/ai/status'));
-    expect(res.body).toEqual({ enabled: true, model: 'gemini-4-hydrogen' });
+    expect(res.body).toEqual({ enabled: true, model: 'gemini-3.5-flash-lite' });
   });
 });
 
@@ -134,7 +134,7 @@ describe('POST /api/ai/triage', () => {
     await triage(report);
 
     const call = generateContent.mock.calls[0][0];
-    expect(call.model).toBe('gemini-4-hydrogen');
+    expect(call.model).toBe('gemini-3.5-flash-lite');
     expect(call.config.responseMimeType).toBe('application/json');
     expect(call.config.responseJsonSchema.properties.severity.enum).toEqual([
       'SEV1',
