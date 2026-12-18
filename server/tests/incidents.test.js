@@ -262,6 +262,13 @@ describe('GET /api/incidents', () => {
       expect(await numbersFor({ status: 'open' })).toEqual([2, 1]);
     });
 
+    it('by status=unresolved, meaning everything except resolved', async () => {
+      await Incident.updateOne({ number: 2 }, { status: 'resolved' });
+
+      expect(await numbersFor({ status: 'unresolved' })).toEqual([3, 1]);
+      expect(await numbersFor({ status: 'unresolved', severity: 'SEV1' })).toEqual([1]);
+    });
+
     it('by severity', async () => {
       expect(await numbersFor({ severity: 'SEV1' })).toEqual([1]);
       expect(await numbersFor({ severity: 'SEV4' })).toEqual([]);

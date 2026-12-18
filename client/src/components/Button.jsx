@@ -1,4 +1,6 @@
 const VARIANTS = {
+  danger: 'bg-red-600 text-white hover:bg-red-500',
+  ghost: 'text-slate-600 hover:bg-slate-100',
   primary: 'bg-slate-900 text-white hover:bg-slate-700',
   secondary: 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100',
 };

@@ -41,7 +41,8 @@ export const addNoteSchema = z.object({
 // Query string for GET /incidents, e.g. ?status=open&severity=SEV1&page=2
 // Query values always arrive as text, so numbers are converted with z.coerce.
 export const listIncidentsQuerySchema = z.object({
-  status: z.enum(STATUSES).optional(),
+  // "unresolved" means every status except resolved (used by the dashboard links).
+  status: z.enum([...STATUSES, 'unresolved']).optional(),
   severity: z.enum(SEVERITIES).optional(),
   service: objectId.optional(),
   // A user id, or "me" for the logged-in user.

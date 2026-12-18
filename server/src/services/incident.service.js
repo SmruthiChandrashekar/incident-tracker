@@ -88,7 +88,8 @@ export async function createIncident(input, reporter) {
 
 export async function listIncidents(query, currentUser) {
   const filter = {};
-  if (query.status) filter.status = query.status;
+  if (query.status === 'unresolved') filter.status = { $ne: 'resolved' };
+  else if (query.status) filter.status = query.status;
   if (query.severity) filter.severity = query.severity;
   if (query.service) filter.service = query.service;
   if (query.assignee) {
