@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { incidentsApi, servicesApi } from '../api/resources.js';
-import { SeverityBadge, StatusBadge } from '../components/Badges.jsx';
+import { SeverityBadge, SourceBadge, StatusBadge } from '../components/Badges.jsx';
 import { Button } from '../components/Button.jsx';
 import { PageHeader } from '../components/PageHeader.jsx';
 import { Spinner } from '../components/Spinner.jsx';
@@ -191,6 +191,9 @@ export function IncidentsPage() {
                       </span>
                       {incident.title}
                     </Link>
+                    <span className="ml-2">
+                      <SourceBadge source={incident.source} />
+                    </span>
                   </td>
                   <td className="px-4 py-3">
                     <SeverityBadge severity={incident.severity} />

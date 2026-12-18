@@ -15,6 +15,12 @@ const envSchema = z.object({
   CLIENT_ORIGIN: z.string().default('http://localhost:5173'),
   // Failed logins (and registrations) allowed per IP address every 15 minutes.
   AUTH_RATE_LIMIT: z.coerce.number().int().positive().default(10),
+  // Automatic detection (phase 8). 0 turns the built-in health checker off.
+  HEALTH_CHECK_INTERVAL_MS: z.coerce.number().int().min(0).default(30_000),
+  HEALTH_CHECK_TIMEOUT_MS: z.coerce.number().int().positive().default(5_000),
+  SLOW_THRESHOLD_MS: z.coerce.number().int().positive().default(2_000),
+  // Shared secret that alerting tools send in the X-Alert-Key header. Unset = webhook off.
+  ALERT_API_KEY: z.string().min(16, 'must be at least 16 characters').optional(),
 });
 
 const result = envSchema.safeParse(process.env);

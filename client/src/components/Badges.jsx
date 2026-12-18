@@ -1,4 +1,4 @@
-import { statusLabel } from '../lib/incidents.js';
+import { SOURCES, statusLabel } from '../lib/incidents.js';
 
 const SEVERITY_STYLES = {
   SEV1: 'bg-red-600 text-white',
@@ -48,6 +48,17 @@ export function HealthDot({ status = 'unknown' }) {
     <span className="inline-flex items-center gap-2 text-sm">
       <span className={`h-2.5 w-2.5 rounded-full ${dot}`} aria-hidden="true" />
       {label}
+    </span>
+  );
+}
+
+// Marks incidents that a detector opened, e.g. "🤖 Health check". Nothing for manual ones.
+export function SourceBadge({ source }) {
+  if (!source || source === 'manual') return null;
+  return (
+    <span className="inline-block rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700 ring-1 ring-inset ring-indigo-200">
+      <span aria-hidden="true">🤖 </span>
+      {SOURCES[source] ?? source}
     </span>
   );
 }

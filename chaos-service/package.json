@@ -1,0 +1,17 @@
+{
+  "name": "chaos-service",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A pretend Payments API whose health check can be broken on demand, for demos.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

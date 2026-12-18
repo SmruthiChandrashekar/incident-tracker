@@ -1,0 +1,21 @@
+# Uptime Kuma: an open-source uptime monitor that we connect to the app (design.md 8.4).
+# Start it with:  docker compose up -d     then open http://localhost:3001
+#
+# Kuma runs inside Docker, so "localhost" there means the container itself. To reach things
+# running on your computer (the chaos service, our API), use host.docker.internal instead.
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:1
+    container_name: uptime-kuma
+    ports:
+      - "3001:3001"
+    volumes:
+      # Keeps Kuma's monitors and settings when the container is recreated.
+      - uptime-kuma-data:/app/data
+    extra_hosts:
+      # Makes host.docker.internal work on Linux too (Docker Desktop already has it).
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+volumes:
+  uptime-kuma-data:
