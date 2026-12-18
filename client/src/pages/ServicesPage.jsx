@@ -158,6 +158,7 @@ export function ServicesPage() {
           onCancel={() => setEditing(null)}
         />
       )}
+      {editing && users.loading && !users.data && <Spinner label="Loading people…" />}
       {editing && users.error && <LoadError error={users.error} onRetry={users.reload} />}
 
       <div className="mb-4">

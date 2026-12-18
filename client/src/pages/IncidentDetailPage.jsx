@@ -9,7 +9,7 @@ import { FormField } from '../components/FormField.jsx';
 import { Spinner } from '../components/Spinner.jsx';
 import { LoadError } from '../components/States.jsx';
 import { useApi } from '../hooks/useApi.js';
-import { formatDateTime, formatDuration, timeAgo } from '../lib/format.js';
+import { durationSince, formatDateTime, formatDuration, timeAgo } from '../lib/format.js';
 import {
   incidentNumber,
   SEVERITIES,
@@ -294,8 +294,14 @@ function Fact({ label, children }) {
   );
 }
 
+// The route renders a fresh page per incident id (key), so nothing from one incident (forms,
+// errors, loaded data) can ever show up on another.
 export function IncidentDetailPage() {
   const { id } = useParams();
+  return <IncidentDetail key={id} id={id} />;
+}
+
+function IncidentDetail({ id }) {
   const incident = useApi(() => incidentsApi.get(id), [id]);
   const users = useApi(() => usersApi.list(), []);
   const [actionError, setActionError] = useState(null);
@@ -326,6 +332,9 @@ export function IncidentDetailPage() {
         )}
       </div>
 
+      {/* The incident is on screen but reloading it failed. */}
+      {incident.error && <Alert>{incident.error.message}</Alert>}
+
       {actionError && (
         <div className="space-y-2">
           <Alert>{actionError.message}</Alert>
@@ -352,7 +361,7 @@ export function IncidentDetailPage() {
         <Fact label={isResolved ? 'Time to resolve' : 'Open for'}>
           {isResolved
             ? formatDuration(new Date(data.resolvedAt) - new Date(data.startedAt))
-            : timeAgo(data.startedAt).replace(' ago', '')}
+            : durationSince(data.startedAt)}
         </Fact>
       </dl>
 
@@ -370,11 +379,11 @@ export function IncidentDetailPage() {
           <Timeline {...actionProps} />
         </div>
         <div className="space-y-6">
-          {/* key: start the forms fresh whenever the incident changes on the server. */}
-          <StatusActions key={`status-${data.updatedAt}`} {...actionProps} />
+          {/* key: reset a form only when the thing it edits changes (not when a note is posted). */}
+          <StatusActions key={data.status} {...actionProps} />
           {!isResolved && users.data && (
             <DetailsEditor
-              key={`details-${data.updatedAt}`}
+              key={`${data.severity}-${data.assignee?._id ?? 'none'}`}
               users={users.data.items}
               {...actionProps}
             />

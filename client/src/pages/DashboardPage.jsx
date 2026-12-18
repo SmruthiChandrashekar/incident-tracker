@@ -71,7 +71,7 @@ export function DashboardPage() {
         {SEVERITIES.map(({ value, label }) => (
           <Link
             key={value}
-            to={`/incidents?severity=${value}`}
+            to={`/incidents?status=unresolved&severity=${value}`}
             className={`rounded-lg border p-4 shadow-sm hover:shadow ${SEVERITY_CARD[value]}`}
           >
             <p className="text-sm text-slate-600">{label}</p>
@@ -108,7 +108,7 @@ export function DashboardPage() {
               </span>{' '}
               <span className="font-medium">{oldestUnresolved.title}</span>
               <span className="block text-sm text-slate-500">
-                Open since {timeAgo(oldestUnresolved.startedAt)}
+                Opened {timeAgo(oldestUnresolved.startedAt)}
               </span>
             </Link>
           ) : (
@@ -121,7 +121,10 @@ export function DashboardPage() {
         title={`Assigned to me (${myOpen.total})`}
         actions={
           myOpen.total > 0 && (
-            <Link to="/incidents?assignee=me" className="text-sm font-medium hover:underline">
+            <Link
+              to="/incidents?status=unresolved&assignee=me"
+              className="text-sm font-medium hover:underline"
+            >
               See all
             </Link>
           )

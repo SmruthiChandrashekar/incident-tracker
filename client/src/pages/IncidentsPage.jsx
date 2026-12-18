@@ -16,6 +16,32 @@ const FILTER_KEYS = ['status', 'severity', 'service', 'assignee', 'q'];
 const selectClass =
   'rounded-md border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:ring-2 focus:ring-slate-200';
 
+// The search box only changes the URL when submitted, not on every key press.
+function SearchBox({ initial, onSearch }) {
+  const [text, setText] = useState(initial);
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSearch(text.trim());
+      }}
+      className="flex gap-2"
+    >
+      <input
+        type="search"
+        aria-label="Search titles"
+        placeholder="Search titles…"
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+        className={`${selectClass} w-56`}
+      />
+      <Button type="submit" variant="secondary">
+        Search
+      </Button>
+    </form>
+  );
+}
+
 export function IncidentsPage() {
   // Filters live in the URL (?status=open&page=2), so a filtered list can be bookmarked or
   // shared, and the browser's back button undoes a filter change.
@@ -26,11 +52,10 @@ export function IncidentsPage() {
   const incidents = useApi(
     () => incidentsApi.list({ ...filters, page, limit: PAGE_SIZE }),
     [searchParams.toString()],
+    // Keep the current rows (dimmed) while a new filter loads, instead of a blank spinner.
+    { keepPreviousData: true },
   );
   const services = useApi(() => servicesApi.list(), []);
-
-  // The search box only updates the URL when submitted, not on every key press.
-  const [search, setSearch] = useState(filters.q);
 
   function setFilter(key, value) {
     const next = new URLSearchParams(searchParams);
@@ -66,25 +91,8 @@ export function IncidentsPage() {
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            setFilter('q', search.trim());
-          }}
-          className="flex gap-2"
-        >
-          <input
-            type="search"
-            aria-label="Search titles"
-            placeholder="Search titles…"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            className={`${selectClass} w-56`}
-          />
-          <Button type="submit" variant="secondary">
-            Search
-          </Button>
-        </form>
+        {/* key: start fresh when the URL's search changes (e.g. the Back button). */}
+        <SearchBox key={filters.q} initial={filters.q} onSearch={(q) => setFilter('q', q)} />
         <select
           aria-label="Status"
           value={filters.status}
@@ -92,6 +100,7 @@ export function IncidentsPage() {
           className={selectClass}
         >
           <option value="">All statuses</option>
+          <option value="unresolved">Not resolved</option>
           {STATUSES.map((status) => (
             <option key={status.value} value={status.value}>
               {status.label}
@@ -136,7 +145,6 @@ export function IncidentsPage() {
           <Button
             variant="ghost"
             onClick={() => {
-              setSearch('');
               setSearchParams({});
             }}
           >

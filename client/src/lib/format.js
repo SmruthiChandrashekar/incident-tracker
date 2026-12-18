@@ -31,3 +31,8 @@ export function formatDuration(ms) {
   if (hours > 0) return `${hours}h ${mins}m`;
   return `${mins}m`;
 }
+
+// How long since a moment, as a duration: "2h 5m", "3d 4h".
+export function durationSince(value) {
+  return value ? formatDuration(Date.now() - new Date(value).getTime()) : '—';
+}
