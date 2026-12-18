@@ -307,7 +307,7 @@ A separate tiny Express app, `chaos-service`, pretending to be the Payments API:
 - Enabled only when `GEMINI_API_KEY` is set. Otherwise `GET /api/ai/status` returns
   `{ enabled: false }` and the UI hides AI buttons. The app is fully usable without AI.
 - Uses Google Gemini through the official Gen AI SDK (`@google/genai`). Model is configurable
-  with `AI_MODEL` (default `gemini-4-hydrogen`: fast and cheap, enough for short suggestions).
+  with `AI_MODEL` (default `gemini-3.5-flash-lite`: Google's fastest stable model. In testing it answered in about 1.5 s, while `gemini-4-hydrogen` took about 25 s).
 - Three features, all in `server/src/ai/`:
 
   | Endpoint | Screen | AI returns |

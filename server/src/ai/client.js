@@ -51,7 +51,11 @@ export async function askForJson({ system, prompt, schema }) {
         systemInstruction: system,
         responseMimeType: 'application/json',
         responseJsonSchema: toGeminiSchema(schema),
-        httpOptions: { timeout: TIMEOUT_MS },
+        httpOptions: {
+          timeout: TIMEOUT_MS,
+          // Google sometimes answers 503 "high demand" for a moment. Try up to 3 times.
+          retryOptions: { attempts: 3, initialDelay: 1 },
+        },
       },
     });
 
