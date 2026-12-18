@@ -9,6 +9,7 @@ import { authRouter } from './routes/auth.routes.js';
 import { userRouter } from './routes/user.routes.js';
 import { serviceRouter } from './routes/service.routes.js';
 import { incidentRouter } from './routes/incident.routes.js';
+import { statsRouter } from './routes/stats.routes.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
@@ -28,6 +29,7 @@ app.use('/api/auth', authRouter);
 app.use('/api/users', userRouter);
 app.use('/api/services', serviceRouter);
 app.use('/api/incidents', incidentRouter);
+app.use('/api/stats', statsRouter);
 
 app.use(notFound);
 app.use(errorHandler);
