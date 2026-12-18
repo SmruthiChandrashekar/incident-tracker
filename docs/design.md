@@ -212,8 +212,9 @@ Errors always use one shape:
 | 400 | VALIDATION_ERROR | Request body / query fails Zod validation, malformed ObjectId |
 | 401 | UNAUTHORIZED | Missing, invalid or expired token; bad login |
 | 404 | NOT_FOUND | Unknown route or resource |
-| 409 | CONFLICT | Duplicate email / service name; deleting a service with open incidents |
+| 409 | CONFLICT | Duplicate email / service name; deleting a service with open incidents; someone else changed the incident first |
 | 422 | RULE_VIOLATION | A business rule from section 5 is broken |
+| 429 | TOO_MANY_REQUESTS | Too many failed logins or registrations from one IP (limit: `AUTH_RATE_LIMIT` per 15 minutes) |
 | 500 | INTERNAL_ERROR | Anything unexpected (logged; no stack trace sent to the client) |
 
 ## 8. Automatic detection
@@ -397,4 +398,12 @@ CPU/memory agents, file attachments.
 - The health checker runs inside the API process; running two server instances would
   check twice (deduplication prevents duplicate incidents, but checks double).
 - Single shared workspace; no permissions.
-- JWT stored in `localStorage` for simplicity (an httpOnly cookie would be safer against XSS).
+- JWT stored in `localStorage` for simplicity. Any script running on the page could read it, so an
+  XSS bug would expose it. React escapes output and the app uses no raw HTML, which keeps the risk low;
+  an httpOnly cookie (plus CSRF protection) would be safer.
+- Logging out only deletes the token in the browser. A copied token stays valid until it expires
+  (`JWT_EXPIRES_IN`, default one day). A `tokenVersion` on the user would allow real server-side logout.
+- Registering with a taken email says so, which reveals that the email has an account (most apps accept
+  this trade-off). Rate limiting makes checking many emails slow.
+- Rate limits are kept in memory, so they reset when the server restarts and aren't shared between
+  several server instances.

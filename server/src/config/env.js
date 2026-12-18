@@ -13,6 +13,8 @@ const envSchema = z.object({
   JWT_SECRET: z.string({ error: 'is required' }).min(32, 'must be at least 32 characters'),
   JWT_EXPIRES_IN: z.string().default('1d'),
   CLIENT_ORIGIN: z.string().default('http://localhost:5173'),
+  // Failed logins (and registrations) allowed per IP address every 15 minutes.
+  AUTH_RATE_LIMIT: z.coerce.number().int().positive().default(10),
 });
 
 const result = envSchema.safeParse(process.env);
