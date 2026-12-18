@@ -103,7 +103,8 @@ These live in the backend service layer and each has automated tests.
 
    Anything else is rejected with `422`. An incident cannot go from `open` straight to `resolved`.
 2. **Resolving requires** `rootCause` and `resolution`, each at least 10 characters.
-3. **A SEV1 incident must have an assignee.** Checked on create and when severity is raised to SEV1.
+3. **A SEV1 incident must have an assignee.** Checked on create, when severity is raised to SEV1,
+   and when someone tries to unassign a SEV1.
 4. **Every change writes a timeline entry**: creation, status, severity, assignee, notes,
    alerts, recovery. Timeline entries are never edited or deleted.
 5. **Resolved incidents are read-only** (title, description, severity, assignee) until reopened.
@@ -182,7 +183,7 @@ All routes are under `/api`. All except `health`, `auth/register`, `auth/login` 
 | GET | /services/:id | One service |
 | PATCH | /services/:id | Edit service |
 | DELETE | /services/:id | Delete (blocked by rule 7) |
-| GET | /incidents | List: `?status=&severity=&service=&q=&page=&limit=` |
+| GET | /incidents | List: `?status=&severity=&service=&assignee=&q=&page=&limit=` (`assignee=me` for my incidents) |
 | POST | /incidents | Create |
 | GET | /incidents/:id | One incident with timeline (populated users and service) |
 | PATCH | /incidents/:id | Edit title, description, severity, assignee |

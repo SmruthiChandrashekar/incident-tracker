@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import { Incident } from '../models/Incident.js';
 import { NAME_COLLATION, Service } from '../models/Service.js';
 import { User } from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
@@ -33,13 +33,9 @@ async function checkNameIsFree(name, exceptId) {
   }
 }
 
-// Unresolved incidents for a service. Incidents arrive in phase 4; until then this reads
-// the collection directly (it is simply empty). Phase 4 switches it to the Incident model.
+// Rule 7: a service can't be deleted while it still has open problems.
 async function countUnresolvedIncidents(serviceId) {
-  return mongoose.connection.collection('incidents').countDocuments({
-    service: new mongoose.Types.ObjectId(serviceId),
-    status: { $ne: 'resolved' },
-  });
+  return Incident.countDocuments({ service: serviceId, status: { $ne: 'resolved' } });
 }
 
 export async function listServices() {
