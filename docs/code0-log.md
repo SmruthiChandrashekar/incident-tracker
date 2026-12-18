@@ -99,3 +99,27 @@ Template for each entry:
 - **Outcome:** Two responders can work the same incident during an outage without silently
   overwriting each other.
 - **Screenshot:** docs/screenshots/phase5-code0-bughunter.png
+
+## 5. Security review of login and sessions
+
+- **Phase:** 6 — Frontend foundation
+- **Task:** Check the login and session handling, frontend and backend, before building more on top of it.
+- **Code0 feature used:** Security Reviewer (report only, no changes)
+- **What I asked:** Review `client/src/api/client.js`, `client/src/auth/` and the server's auth
+  middleware, service, JWT helper and `app.js`; for each problem give the severity, how it could be
+  exploited and a fix.
+- **How it helped:** It found six issues, ranked them, and also listed what it checked and found
+  fine (secret length, bcrypt's 72-byte limit, safe login redirect, error messages that leak nothing).
+  The top two: no rate limiting on login, and request logs containing every user's token.
+- **What I verified myself:** I didn't take the findings on trust. I sent a request through the
+  logger and confirmed the token really was in the log. I also measured the login timing leak it
+  mentioned: an unknown email answered in about 5 ms against 125 ms for a wrong password, so anyone
+  could tell which emails had accounts. After the fixes: tokens show as `[Redacted]` in the logs, the
+  11th failed login from one IP gets `429 Too many attempts`, both login failures take about 120 ms,
+  and a token signed with a different algorithm is rejected. All 187 tests still pass.
+- **What I decided:** Fixed four findings (rate limiting, log redaction, the timing leak, pinning the
+  JWT algorithm). The other two (token in `localStorage`, no server-side logout) are trade-offs for a
+  project this size, so I wrote them up under Known limitations in `docs/design.md` instead.
+- **Outcome:** Password guessing is slowed down, logs are safe to share, and login no longer reveals
+  which emails are registered.
+- **Screenshot:** docs/screenshots/phase6-code0-security.png
