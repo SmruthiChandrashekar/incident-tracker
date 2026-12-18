@@ -52,12 +52,14 @@ export function HealthDot({ status = 'unknown' }) {
   );
 }
 
-// Marks incidents that a detector opened, e.g. "🤖 Health check". Nothing for manual ones.
+// Marks incidents that a detector opened, e.g. "Health check". Nothing for manual ones.
 export function SourceBadge({ source }) {
   if (!source || source === 'manual') return null;
   return (
-    <span className="inline-block rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700 ring-1 ring-inset ring-indigo-200">
-      <span aria-hidden="true">🤖 </span>
+    <span
+      title="Opened automatically"
+      className="inline-block rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700 ring-1 ring-inset ring-indigo-200"
+    >
       {SOURCES[source] ?? source}
     </span>
   );

@@ -33,3 +33,13 @@ export const incidentsApi = {
 export const statsApi = {
   dashboard: () => apiRequest('/stats'),
 };
+
+// AI suggestions (phase 9). Each returns { suggestion } where suggestion is null when the AI
+// had nothing usable. The AI never saves anything: people decide what to keep.
+export const aiApi = {
+  status: () => apiRequest('/ai/status'),
+  triage: (report) => apiRequest('/ai/triage', { method: 'POST', body: report }),
+  postmortem: (incidentId) =>
+    apiRequest(`/incidents/${incidentId}/ai/postmortem`, { method: 'POST' }),
+  summary: (incidentId) => apiRequest(`/incidents/${incidentId}/ai/summary`, { method: 'POST' }),
+};

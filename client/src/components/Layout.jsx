@@ -22,7 +22,10 @@ export function Layout() {
       <header className="bg-slate-900">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <div className="flex items-center gap-6">
-            <span className="font-semibold text-white">🚨 Incident Tracker</span>
+            <span className="flex items-center gap-2 font-semibold text-white">
+              <span className="h-2.5 w-2.5 rounded-full bg-red-500" aria-hidden="true" />
+              Incident Tracker
+            </span>
             <nav className="flex gap-1">
               {LINKS.map((link) => (
                 <NavLink key={link.to} to={link.to} end={link.end} className={navClass}>

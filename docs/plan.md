@@ -186,7 +186,7 @@ and Uptime Kuma's alert for the same outage is added to that incident's timeline
 **Code0:** Normal mode. Ask it what happens when the AI returns invalid output.
 
 Steps:
-1. `ai/` module using the Anthropic Node SDK; disabled without `ANTHROPIC_API_KEY`.
+1. `ai/` module using Google Gemini (`@google/genai`); disabled without `GEMINI_API_KEY`.
 2. `GET /ai/status`, `POST /ai/triage`, `POST /incidents/:id/ai/postmortem`,
    `POST /incidents/:id/ai/summary`, all output validated with Zod.
 3. UI: "Suggest" on the New Incident form, "Draft with AI" in the resolve form,

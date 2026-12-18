@@ -33,3 +33,21 @@ export const registerLimiter = rateLimit({
   legacyHeaders: false,
   handler: tooManyRequests,
 });
+
+// AI calls cost money: each logged-in user gets AI_RATE_LIMIT of them per 15 minutes.
+// Runs after requireAuth, so it can count per user instead of per IP address.
+export const aiLimiter = rateLimit({
+  windowMs: FIFTEEN_MINUTES,
+  limit: env.AI_RATE_LIMIT,
+  keyGenerator: (req) => String(req.user._id),
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  handler: (req, res) => {
+    res.status(429).json({
+      error: {
+        code: 'TOO_MANY_REQUESTS',
+        message: 'Too many AI requests. Please wait a few minutes and try again.',
+      },
+    });
+  },
+});

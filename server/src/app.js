@@ -11,6 +11,7 @@ import { serviceRouter } from './routes/service.routes.js';
 import { incidentRouter } from './routes/incident.routes.js';
 import { statsRouter } from './routes/stats.routes.js';
 import { alertRouter } from './routes/alert.routes.js';
+import { aiRouter } from './routes/ai.routes.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
@@ -32,6 +33,7 @@ app.use('/api/services', serviceRouter);
 app.use('/api/incidents', incidentRouter);
 app.use('/api/stats', statsRouter);
 app.use('/api/alerts', alertRouter);
+app.use('/api/ai', aiRouter);
 
 app.use(notFound);
 app.use(errorHandler);
