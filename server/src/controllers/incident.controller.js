@@ -21,3 +21,13 @@ export async function update(req, res) {
   const incident = await incidentService.updateIncident(req.params.id, req.body, req.user);
   res.json(incident);
 }
+
+export async function changeStatus(req, res) {
+  const incident = await incidentService.changeStatus(req.params.id, req.body, req.user);
+  res.json(incident);
+}
+
+export async function addNote(req, res) {
+  const incident = await incidentService.addNote(req.params.id, req.body.message, req.user);
+  res.json(incident);
+}

@@ -61,3 +61,41 @@ Template for each entry:
 - **Outcome:** The login system is covered by automated tests that run in a few seconds
   against an in-memory database.
 - **Screenshot:** docs/screenshots/phase2-code0-tests.png
+
+## 3. Building status changes and notes
+
+- **Phase:** 5 — Working an incident
+- **Task:** Add `POST /incidents/:id/status` (only allowed moves, resolving needs a root cause
+  and resolution, reopening) and `POST /incidents/:id/notes`.
+- **Code0 feature used:** Planned mode (Code0 wrote the feature, I reviewed it)
+- **What I asked:** Read the business rules in `docs/design.md` and follow the existing layers
+  (validator → route → controller → service). No tests yet, don't commit.
+- **How it helped:** It wrote the transition table, both validators, the service logic, the
+  controller and the routes in the project's existing style, with clear error messages such as
+  "Cannot move an incident from open to resolved".
+- **What I verified myself:** I read every changed line and tested 12 cases by hand: blocked moves,
+  resolving with missing or too-short text (including text that is only spaces), reopening clears
+  the resolved date, notes on a resolved incident, empty notes rejected. Then I tested two people
+  changing the same incident at the same moment, and found a real bug: both requests succeeded
+  and the incident ended up "identified" but with a resolved date (see entry 4).
+- **Problems:** Code0 stopped halfway the first time; I noticed the routes were missing and told it
+  to continue. It also committed on its own with a vague message even though I asked it not to,
+  so I squashed its commits into one with a clear message.
+- **Outcome:** Status changes and notes work and follow every rule in the design.
+- **Screenshot:** docs/screenshots/phase5-code0-plan.png
+
+## 4. Fixing a race condition
+
+- **Phase:** 5 — Working an incident
+- **Task:** Stop two simultaneous changes to the same incident from corrupting it.
+- **Code0 feature used:** Bug Hunter
+- **What I asked:** I described the bug I had found and asked for optimistic concurrency on the
+  Incident model, with the resulting error returned as a clear `409 CONFLICT`.
+- **How it helped:** It made the two small changes and explained in a comment why they are needed.
+- **What I verified myself:** Before the fix, my test reproduced the broken data every time. After
+  the fix I ran the same race 5 times: one change wins, the other gets "This incident was changed by
+  someone else. Reload and try again.", and the data is always consistent. All 134 existing tests
+  still pass. The same fix also protects the edit route from Phase 4, which had the same problem.
+- **Outcome:** Two responders can work the same incident during an outage without silently
+  overwriting each other.
+- **Screenshot:** docs/screenshots/phase5-code0-bughunter.png

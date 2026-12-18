@@ -1,10 +1,11 @@
+import { STATUS_TRANSITIONS } from '../constants/incident.js';
 import { nextSequence } from '../models/Counter.js';
 import { Incident } from '../models/Incident.js';
 import { Service } from '../models/Service.js';
 import { User } from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
 
-// Business rules for incidents (design.md section 5). Status changes come in phase 5.
+// Business rules for incidents (design.md section 5).
 
 const USER_FIELDS = 'name email';
 
@@ -178,6 +179,78 @@ export async function updateIncident(id, changes, user) {
     }
     await incident.save();
   }
+
+  return incident.populate(DETAIL_POPULATE);
+}
+
+const MIN_RESOLVE_TEXT = 10;
+
+// Rule 2: an incident can only be closed with a written root cause and resolution.
+function checkResolveText(rootCause, resolution) {
+  const missing = [];
+  if (!rootCause || rootCause.length < MIN_RESOLVE_TEXT) missing.push('rootCause');
+  if (!resolution || resolution.length < MIN_RESOLVE_TEXT) missing.push('resolution');
+  if (missing.length > 0) {
+    throw ruleViolation(
+      `Resolving needs ${missing.join(' and ')} (at least ${MIN_RESOLVE_TEXT} characters each)`,
+    );
+  }
+}
+
+// Adds the optional note sent with a status change to the timeline message.
+function withNote(message, note) {
+  return note ? `${message}. Note: ${note}` : message;
+}
+
+export async function changeStatus(id, input, user) {
+  const incident = await Incident.findById(id);
+  if (!incident) throw incidentNotFound();
+
+  const from = incident.status;
+  const to = input.status;
+
+  // Rule 1: only the moves in the transition table are allowed.
+  if (!STATUS_TRANSITIONS[from].includes(to)) {
+    throw ruleViolation(`Cannot move an incident from ${from} to ${to}`);
+  }
+
+  let entry;
+  if (to === 'resolved') {
+    checkResolveText(input.rootCause, input.resolution);
+    incident.rootCause = input.rootCause;
+    incident.resolution = input.resolution;
+    incident.resolvedAt = new Date();
+    entry = { type: 'resolved', message: `Resolved (was ${from})` };
+  } else if (from === 'resolved') {
+    // Reopen. Rule 8: time to resolve starts counting again, so resolvedAt is cleared.
+    // rootCause and resolution stay as history and are overwritten on the next resolve.
+    incident.resolvedAt = undefined;
+    entry = { type: 'reopened', message: `Reopened, status set to ${to}` };
+  } else {
+    entry = { type: 'status_change', message: `Status changed from ${from} to ${to}` };
+  }
+
+  incident.status = to;
+  // Rule 4: every change is written to the timeline.
+  incident.timeline.push({
+    ...entry,
+    message: withNote(entry.message, input.note),
+    from,
+    to,
+    author: user._id,
+  });
+  await incident.save();
+
+  return incident.populate(DETAIL_POPULATE);
+}
+
+// Notes are allowed on resolved incidents too: rule 5 only locks the incident's details.
+export async function addNote(id, message, user) {
+  const incident = await Incident.findById(id);
+  if (!incident) throw incidentNotFound();
+
+  incident.timeline.push({ type: 'note', message, author: user._id });
+  await incident.save();
 
   return incident.populate(DETAIL_POPULATE);
 }

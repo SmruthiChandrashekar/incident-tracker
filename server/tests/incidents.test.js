@@ -243,7 +243,11 @@ describe('GET /api/incidents', () => {
       // #2: Search, SEV3, Arjun (the owner of Search)
       await createIncident({ title: 'Search is slow', service: other._id });
       // #3: Payments, SEV2, unassigned, status investigating
-      const third = await createIncident({ title: 'Refunds failing', severity: 'SEV2', assignee: null });
+      const third = await createIncident({
+        title: 'Refunds failing',
+        severity: 'SEV2',
+        assignee: null,
+      });
       await Incident.updateOne({ _id: third.body._id }, { status: 'investigating' });
     });
 
@@ -495,7 +499,10 @@ describe('PATCH /api/incidents/:id', () => {
   });
 
   it('only records the fields that really changed', async () => {
-    const res = await patchIncident(incident._id, { title: 'Checkout is failing', severity: 'SEV4' });
+    const res = await patchIncident(incident._id, {
+      title: 'Checkout is failing',
+      severity: 'SEV4',
+    });
 
     expect(newEntries(res).map((e) => e.type)).toEqual(['severity_change']);
   });
