@@ -61,7 +61,7 @@ export function DashboardPage() {
         title={`Hi, ${user.name.split(' ')[0]}`}
         description={
           totalOpen === 0
-            ? 'Nothing is broken right now. 🎉'
+            ? 'Nothing is broken right now.'
             : `${totalOpen} unresolved incident${totalOpen === 1 ? '' : 's'}.`
         }
       />
@@ -131,7 +131,7 @@ export function DashboardPage() {
         }
       >
         {myOpen.items.length === 0 ? (
-          <p className="text-sm text-slate-500">Nothing assigned to you. 👍</p>
+          <p className="text-sm text-slate-500">Nothing assigned to you.</p>
         ) : (
           <div className="divide-y divide-slate-100">
             {myOpen.items.map((incident) => (
