@@ -31,3 +31,11 @@ export function statusLabel(value) {
 export function incidentNumber(incident) {
   return `INC-${incident.number}`;
 }
+
+// Where an incident came from. Everything except "manual" was opened by a detector.
+export const SOURCES = {
+  manual: 'Reported by a person',
+  health_check: 'Health check',
+  webhook: 'Webhook',
+  uptime_kuma: 'Uptime Kuma',
+};

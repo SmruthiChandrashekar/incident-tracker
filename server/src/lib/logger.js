@@ -9,5 +9,5 @@ export const logger = pino({
   transport: isDevelopment ? { target: 'pino-pretty' } : undefined,
   // Request logs include headers. Hide login tokens so anyone reading the logs can't
   // copy one and act as that user.
-  redact: ['req.headers.authorization', 'req.headers.cookie'],
+  redact: ['req.headers.authorization', 'req.headers.cookie', 'req.headers["x-alert-key"]'],
 });

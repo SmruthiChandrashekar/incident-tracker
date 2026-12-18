@@ -191,7 +191,7 @@ All routes are under `/api`. All except `health`, `auth/register`, `auth/login` 
 | POST | /incidents/:id/notes | `{ message }` |
 | GET | /stats | Dashboard numbers |
 | POST | /alerts | Webhook for monitoring tools (`X-Alert-Key` header) |
-| POST | /alerts/uptime-kuma | Uptime Kuma adapter (`?key=` query parameter) |
+| POST | /alerts/uptime-kuma | Uptime Kuma adapter (same `X-Alert-Key` header) |
 | GET | /ai/status | Whether AI features are enabled |
 | POST | /ai/triage | Suggest severity + service for a report |
 | POST | /incidents/:id/ai/postmortem | Draft root cause + resolution |
@@ -254,6 +254,8 @@ recordRecovery({ dedupKey, message })
   - 3 consecutive `slow` → `raiseAlert` (SEV3, "High response time: <service>",
     dedupKey `<serviceId>:slow`)
   - 2 consecutive `ok` after being down/degraded → `recordRecovery`
+  - While a problem lasts, it alerts again every 20 checks (about 10 minutes). That adds to the
+    open incident, or opens a new one if someone resolved it while the service was still down.
 - If `/health` returns JSON with failing dependencies (e.g. `{ "database": "down" }`),
   they are included in the alert message.
 - The checker runs inside the API server process (see limitations).
@@ -266,13 +268,19 @@ recordRecovery({ dedupKey, message })
 ```
 
 `status: "resolved"` calls `recordRecovery`. Unknown service → `404`. Bad key → `401`.
+No `ALERT_API_KEY` set → `503` (webhook off). The key is compared in constant time and
+redacted from request logs. `dedupKey` is scoped to the service: `"down"` joins the health
+checker's outage incident; without one, alerts with the same title share an incident.
+Firing → `201` when it opened an incident, `200` when it added to an open one.
 Tools with their own payload format are connected with a small **adapter** that converts
 their payload into this one and then calls the same `raiseAlert` / `recordRecovery`.
 
 ### 8.4 Uptime Kuma integration
 - Uptime Kuma runs locally with Docker (`docker-compose.yml` at the repo root).
 - In Kuma, each monitor watches a service's health URL and has a **Webhook** notification
-  pointing at `POST /api/alerts/uptime-kuma?key=<ALERT_API_KEY>`.
+  pointing at `POST /api/alerts/uptime-kuma`, with `{"X-Alert-Key": "<ALERT_API_KEY>"}` in its
+  **Additional Headers** box. (Planned as a `?key=` URL parameter; Kuma's source showed it supports
+  headers, which keeps the key out of URLs and logs.)
 - The adapter maps Kuma's "down" notification to `raiseAlert` (source `uptime_kuma`,
   dedupKey `<serviceId>:down`, the same key the built-in checker uses) and "up" to
   `recordRecovery`. Sharing the key means one outage = one incident, whichever detector
@@ -396,7 +404,13 @@ CPU/memory agents, file attachments.
 
 - Users refresh to see teammates' changes (no real-time updates).
 - The health checker runs inside the API process; running two server instances would
-  check twice (deduplication prevents duplicate incidents, but checks double).
+  check twice. Alerts with the same `dedupKey` are handled one at a time **inside one process**,
+  so two instances could each open an incident for the same outage. A unique index on
+  "open dedupKey" (or a job queue) would fix that.
+- Any logged-in user can set a health-check URL, and the server will call it. That's the point
+  (watching internal services), but in a shared deployment it could be used to probe the
+  internal network. An allow-list of hosts would limit it.
+- The webhook key is one shared secret for all tools; there is no per-tool key or rotation.
 - Single shared workspace; no permissions.
 - JWT stored in `localStorage` for simplicity. Any script running on the page could read it, so an
   XSS bug would expose it. React escapes output and the app uses no raw HTML, which keeps the risk low;

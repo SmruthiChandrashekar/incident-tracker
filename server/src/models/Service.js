@@ -11,6 +11,7 @@ const healthSchema = new mongoose.Schema(
     lastLatencyMs: Number,
     lastError: String,
     consecutiveFailures: { type: Number, default: 0 },
+    consecutiveSlow: { type: Number, default: 0 },
     consecutiveSuccesses: { type: Number, default: 0 },
   },
   { _id: false },

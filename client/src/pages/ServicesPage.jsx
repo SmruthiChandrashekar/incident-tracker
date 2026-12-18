@@ -9,6 +9,7 @@ import { PageHeader } from '../components/PageHeader.jsx';
 import { Spinner } from '../components/Spinner.jsx';
 import { EmptyState, LoadError } from '../components/States.jsx';
 import { useApi } from '../hooks/useApi.js';
+import { useAutoRefresh } from '../hooks/useAutoRefresh.js';
 import { timeAgo } from '../lib/format.js';
 
 const EMPTY_FORM = { name: '', description: '', owner: '', healthCheckUrl: '' };
@@ -118,6 +119,8 @@ function ServiceForm({ service, users, onSaved, onCancel }) {
 export function ServicesPage() {
   const services = useApi(() => servicesApi.list(), []);
   const users = useApi(() => usersApi.list(), []);
+  // Health checks run every 30 s; show their results without a page reload.
+  useAutoRefresh(services.reload, 15_000);
   // null = no form open; 'new' = adding; a service = editing that one.
   const [editing, setEditing] = useState(null);
   const [actionError, setActionError] = useState('');
@@ -198,7 +201,19 @@ export function ServicesPage() {
                   <td className="px-4 py-3">{service.owner?.name ?? '—'}</td>
                   <td className="px-4 py-3">
                     {service.healthCheckUrl ? (
-                      <HealthDot status={service.health?.status} />
+                      <>
+                        <HealthDot status={service.health?.status} />
+                        {service.health?.lastLatencyMs != null && (
+                          <span className="ml-2 text-xs text-slate-400">
+                            {service.health.lastLatencyMs} ms
+                          </span>
+                        )}
+                        {service.health?.lastError && (
+                          <p className="mt-1 max-w-xs text-xs text-red-600">
+                            {service.health.lastError}
+                          </p>
+                        )}
+                      </>
                     ) : (
                       <span className="text-slate-400">Not monitored</span>
                     )}

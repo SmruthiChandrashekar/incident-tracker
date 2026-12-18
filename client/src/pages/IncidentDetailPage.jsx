@@ -2,17 +2,19 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { incidentsApi, usersApi } from '../api/resources.js';
 import { Alert } from '../components/Alert.jsx';
-import { SeverityBadge, StatusBadge } from '../components/Badges.jsx';
+import { SeverityBadge, SourceBadge, StatusBadge } from '../components/Badges.jsx';
 import { Button } from '../components/Button.jsx';
 import { Card } from '../components/Card.jsx';
 import { FormField } from '../components/FormField.jsx';
 import { Spinner } from '../components/Spinner.jsx';
 import { LoadError } from '../components/States.jsx';
 import { useApi } from '../hooks/useApi.js';
+import { useAutoRefresh } from '../hooks/useAutoRefresh.js';
 import { durationSince, formatDateTime, formatDuration, timeAgo } from '../lib/format.js';
 import {
   incidentNumber,
   SEVERITIES,
+  SOURCES,
   STATUS_TRANSITIONS,
   STATUSES,
   statusLabel,
@@ -303,6 +305,8 @@ export function IncidentDetailPage() {
 
 function IncidentDetail({ id }) {
   const incident = useApi(() => incidentsApi.get(id), [id]);
+  // Detectors can add alerts and recoveries at any time; show them without a reload.
+  useAutoRefresh(incident.reload, 15_000);
   const users = useApi(() => usersApi.list(), []);
   const [actionError, setActionError] = useState(null);
 
@@ -326,6 +330,7 @@ function IncidentDetail({ id }) {
           <h1 className="text-2xl font-semibold">{data.title}</h1>
           <SeverityBadge severity={data.severity} />
           <StatusBadge status={data.status} />
+          <SourceBadge source={data.source} />
         </div>
         {data.description && (
           <p className="mt-2 max-w-3xl whitespace-pre-wrap text-slate-700">{data.description}</p>
@@ -356,7 +361,17 @@ function IncidentDetail({ id }) {
       <dl className="grid grid-cols-2 gap-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-5">
         <Fact label="Service">{data.service?.name ?? 'Deleted service'}</Fact>
         <Fact label="Assignee">{data.assignee?.name ?? 'Unassigned'}</Fact>
-        <Fact label="Reported by">{data.reportedBy?.name ?? '—'}</Fact>
+        {data.source === 'manual' ? (
+          <Fact label="Reported by">{data.reportedBy?.name ?? '—'}</Fact>
+        ) : (
+          <Fact label="Detected by">
+            {SOURCES[data.source]}
+            <span className="text-slate-500">
+              {' '}
+              · {data.alertCount} {data.alertCount === 1 ? 'alert' : 'alerts'}
+            </span>
+          </Fact>
+        )}
         <Fact label="Started">{formatDateTime(data.startedAt)}</Fact>
         <Fact label={isResolved ? 'Time to resolve' : 'Open for'}>
           {isResolved
